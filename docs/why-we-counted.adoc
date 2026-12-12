@@ -1,0 +1,292 @@
+= Why we counted instead of guessing
+:toc: none
+:icons: font
+
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell (hyperpolymath)
+
+A true story from one afternoon, told three ways. Read the one that fits.
+
+* <<younger,For a younger reader (about 8)>>
+* <<middle,For a middle reader (about 12)>>
+* <<older,For an older reader (about 16)>>
+
+All three are the same afternoon: three alarms went off, and finding out why
+took five tries instead of thirty.
+
+[[younger]]
+== For a younger reader (about 8)
+
+=== The name badge
+
+Imagine a club with a door and a guard. The guard has a list: *these are the
+people allowed in*.
+
+But the guard is a bit silly. He checks your **name badge**, not your face. So if
+you find a badge on the floor that says `LIBRARY`, you can walk in. The badge
+isn't *you*. A name is not a person.
+
+The clever club doesn't write names. It writes **fingerprints** — a long number
+that belongs to exactly one person and can't be copied by finding a badge. That
+long ugly number is what my computer keeps in a file, and it's the reason it
+sometimes takes ten lines to say "let the library in".
+
+=== Then the alarms
+
+Three alarms went off. All three said the same thing: *failed after 2 seconds*.
+
+The slow way to fix it is to change something, try again, and hope. That's like
+trying every door in a castle. You might find the way — after a very long time —
+and you won't learn anything.
+
+The maths way is to ask a better question first:
+
+[quote]
+Not "which door is locked?" but "what has to be true for *any* door to open?"
+
+The answer was small. Two things:
+
+. every person on the list actually exists, and
+. nobody on the list is secretly on the list twice, forever.
+
+Then, instead of checking forty doors one by one, I just **counted**:
+
+----
+23 people on the list · 0 who don't exist · 0 who are secretly themselves
+----
+
+That count takes two seconds. Checking forty doors takes all day. *Find the small
+number that stands in for the big thing.*
+
+=== The best clue was a zero
+
+The thing that finally gave it away wasn't an error message. It was this:
+
+[source]
+----
+nobody came: []
+----
+
+Not "the wrong person came". *Nobody came at all.* "Nobody turned up" is much
+easier to spot than "one of these forty people is wrong".
+
+=== The bit where I was wrong
+
+I had a clever idea. It seemed really good. It was wrong.
+
+I changed one thing at a time, five times, and every time the same empty list
+came back. Five good tries killed my idea completely — and that was *useful*,
+because afterwards I wasn't confused any more.
+
+Here's the bit nobody puts in stories: I also wrote down a rule I was proud of,
+and it turned out to be **wrong too**. Four clubs. Two of them break my rule —
+and those two clubs are working perfectly! So my tidy rule wasn't a real rule. I
+just liked how it looked.
+
+[quote]
+Always check the rule you're proudest of.
+
+=== The one-liner
+
+[quote]
+Speedrunners don't try every door. They work out which doors *can* open, then go
+straight there.
+
+[[middle]]
+== For a middle reader (about 12)
+
+=== Counting replaces looking
+
+Three alarms, two seconds each, nothing ran.
+
+The obvious move is: change something, run it, see if it goes green. That works,
+but it's slow and it teaches you almost nothing — after five tries you know five
+things that *don't* work, not *why* anything does.
+
+The mathematical move is to ask a better first question:
+
+[quote]
+Not "which of these forty things is broken?" but "what would have to be true for
+*any* of them to work?"
+
+That has a short answer. There's a list — a **lockfile** — and for anything to
+run, two things must hold:
+
+. every name in the list is defined somewhere;
+. no name secretly points at itself.
+
+Two rules, not forty suspects. The whole file went from "unreadably big" to
+three numbers:
+
+----
+23 records · 0 names not defined · 0 names pointing at themselves
+----
+
+Two seconds to check, whether the file has 180 lines or 18,000.
+
+=== Zero is a very strong word
+
+The clue that cracked it was a zero:
+
+[source]
+----
+referenced_workflows: []
+----
+
+Not "the wrong thing ran" — *nothing* ran. "There is no such thing here" is a
+statement about existence, and *does this exist?* is the question maths was built
+for. One glance settles it. "Which of these forty is bad?" cannot be settled by
+glancing.
+
+=== One counterexample beats twenty guesses
+
+My theory: "the library I borrowed from has a broken list; borrow a different
+version." Sounded good. Wrong.
+
+One change per attempt, five times. Every time, the same empty list. Five
+well-aimed shots killed the theory cleanly.
+
+That's the bargain maths offers: you don't have to be right, you only have to be
+*checkable*. One counterexample and an idea is dead — no arguing, no "it worked
+on my machine".
+
+=== The honest bit — read twice
+
+The maths didn't hand me the answer. It gave me a **sharp way to be wrong**.
+
+Later I wrote down a rule: "a record must name the version, never point at
+itself." It looked beautiful. I ran a counter over four repositories, and it
+failed immediately:
+
+[cols="3,1,1",options="header"]
+|===
+|Repository |Records |Obey the rule?
+|metadatastician/standards |33 |yes
+|ssg-collection |9 |yes
+|echidna |45 |**no — 16 disagree**
+|gitbot-fleet |21 |**no — 15 disagree**
+|===
+
+The last two are doing exactly what my rule called impossible — and running
+fine. So the rule described *how the file was made*, not *whether it was
+correct*. A tidy rule about the wrong thing is worse than no rule: it makes you
+confident, and it makes you delete working code.
+
+=== What maths is good at, and what it isn't
+
+Maths answers *"does this hold?"* — superbly, forever. Count once; anyone can
+re-count and get the same number.
+
+Maths does **not** answer *"which of these two policies do we want?"* Two
+workflows are still undecided, not because counting failed, but because choosing
+needs a person. People oversell maths by pretending it makes choices for us. It
+does something better: it separates what's *checkable* from what's *yours*.
+
+=== Words to take away
+
+* *Invariant* — something that must be true, however the rest changes.
+* *Counterexample* — one case that kills a rule. Worth more than ten agreements.
+* *Closed* — every name in the list is defined in the list.
+* *Provenance* — a name is not an identity. A famous repo can be deleted and its
+  name reused by someone else; the number behind the name cannot.
+
+[[older]]
+== For an older reader (about 16)
+
+=== The setup
+
+Five reusable workflows failed at `Set up job` with zero steps and no check run:
+
+----
+Unable to resolve action `actions/checkout@3d3c42e5…`: invalid lockfile pin
+----
+
+A rejected run emits no check run, so three contexts showed red on a docs-only PR
+and read as findings. They were a gate that never executed.
+
+The unhelpful question is "which pin works?". The useful one is *what must hold
+for any pin to work?* That's a property of the artifact, not of the case — and
+properties are what you can check by counting instead of by looking.
+
+=== Three levels, and why the boundaries are measured, not chosen
+
+A lockfile is a **dependency graph with a certificate**: records are edges,
+`owner_id`/`repo_id` is the certificate, and the certificate is what lets someone
+who doesn't trust the author re-check the graph. That gives three levels, and
+which level a property belongs to was decided by `gh api`, not by taste:
+
+[cols="1,3,4,2",options="header"]
+|===
+|Level |Property |Measured |Verdict
+|1 |closed, well-formed, acyclic |holds everywhere, including every red repo |hard gate
+|2 |`(owner_id, repo_id)` matches live API |100% of records, every repo |enforce
+|3 |a newer release exists |drifts constantly |advisory
+|===
+
+Only level 1 is what the runner rejects. Level 2 is a **conservative extension**:
+it accepts everything the runner accepts, and catches the one thing shape checks
+cannot see. Which is the interesting formal point —
+
+=== A name is not an identity
+
+`actions/checkout` is a string. Anything can be named that string. A repository
+can be deleted, its name freed, and re-registered by someone else; every record
+that pins "the repo called X" then resolves to a different thing and every shape
+check still passes.
+
+The `repo_id` cannot be recycled. So the property worth proving is not about
+strings but about the **name-to-thing mapping** — you want the map to be
+injective where it matters. Formally: the failure mode isn't a malformed term,
+it's a *substitution attack on the environment*. Type-checking terms is the wrong
+layer; you want to check that the thing a name denotes is still the same thing.
+
+=== The measurement that killed the tidy rule
+
+I had written down "a record's `commit` must equal `sha1(<pin>)`". Beautiful,
+checkable, obviously right. Then the counter ran:
+
+[cols="3,1,1",options="header"]
+|===
+|Repository |Records |Satisfy it
+|metadatastician/standards |33 |33/33 (generated)
+|ssg-collection |9 |9/9 (generated)
+|echidna |45 |**29/45**
+|gitbot-fleet |21 |**6/21**
+|===
+
+The two failures are green, because a hand-maintained lock legitimately pins
+*both* `actions/checkout@v7.0.1` and `actions/checkout@3d3c42e5…` as mutually
+consistent records. So the property describes the **generator**, not validity.
+Enforcing it would have deleted working records — a cleanup that breaks
+production, dressed as rigour.
+
+Note the shape of the error: the rule was *true of the artifact I happened to be
+looking at*. Generalising from one instance to a law is exactly what an invariant
+is supposed not to do, and counting is what caught it.
+
+=== What this means practically
+
+* **Never audit a generated lock; audit the generator.** This repository's lock
+  was level-1 and level-2 conformant at every point of the outage. The artifact
+  was never the problem.
+* **Never hand-repair a generated lock — regenerate it.** A generated lock is in
+  the accepted shape by construction. Hand-maintained `gitbot-fleet` at 6/21 is
+  what the other path looks like after a year.
+* **Freshness is a cost signal, never a correctness one.** A stale pin starts.
+  Gating on it manufactures urgency without buying safety.
+
+=== The epistemics, which is the actual lesson
+
+Maths did not give an answer. It gave a **cheap, decisive way to be wrong** —
+which is the only thing that makes a debugging loop converge instead of wander.
+Five single-variable probes falsified the hypothesis; one counter falsified a
+rule I was fond of. Being checkably wrong beats being vaguely right.
+
+And the boundary worth knowing: maths settles *"does this hold?"* and says
+nothing about *"which policy do we want?"* Two workflows remain undecided, not
+from a failure of analysis but because the choice is a judgement. Conflating
+those two is where people oversell formalism.
+
+It is also not a proof. It's invariants plus measurement — stronger than vibes,
+weaker than a theorem. Calling it a proof would be the same error as the tidy
+rule, one level up.

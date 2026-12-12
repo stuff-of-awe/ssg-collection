@@ -125,10 +125,17 @@ levels 1 and 2 — *this repository's did, at every point during the outage*. So
 It does not explain why `metadatastician/standards` fails to resolve from this
 repository while `proven-cicd-and-workflows` succeeds. The measured facts are that
 the failing repos include `k9-ecosystem`, which is red on the same call and is in
-a different owner, and that the one combination that starts here is the
-pre-transfer `hyperpolymath/standards` slug *plus* a legacy lock record shape.
-That is a platform behaviour, not a property we can derive, and pretending
-otherwise is exactly the failure mode this document is about.
+a different owner, and that *no* combination tried makes a standards caller
+start — including the pre-transfer `hyperpolymath/standards` slug together with a
+legacy lock record shape. An earlier revision of this ADR claimed that last
+combination started. It did not: the run concluded `failure` with zero jobs, and
+the claim came from reading the run's registration instead of its job count.
+
+This is worth keeping in the document precisely because it is the same error the
+document is about, committed by the author, in the artefact that warns against
+it: a number that looked like evidence (`the run exists`) was not the number that
+mattered (`jobs: 0`). That is a platform behaviour, not a property we can derive,
+and pretending otherwise is exactly the failure mode this document is about.
 
 == Alternatives considered
 
